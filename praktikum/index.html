@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mehaplane · Учебный практикум</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0f12;color:#f4f4f6;color-scheme:dark;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100% - 2rem,34rem);margin:clamp(1rem,7vw,5rem) auto;background:#18181c;padding:clamp(1.25rem,5vw,3rem);border:1px solid #2a2a31;border-radius:20px}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.04;margin:.4rem 0 1rem;letter-spacing:-.05em}
+p{color:#a9a9b3}.eyebrow{font-weight:700;color:#8fb5ea}
+form{display:grid;gap:1rem}label{display:grid;gap:.3rem;font-weight:600}
+input,select,button{font:inherit;padding:.65rem .8rem;border-radius:8px;border:1px solid #636373;background:#222227;color:inherit;width:100%}
+button{background:#235ba9;color:white;font-weight:700;cursor:pointer;border:none;margin-top:.3rem}button:disabled{opacity:.6}
+#status{margin:0}#status:empty{display:none}
+</style>
+<main><header><span class="eyebrow">mehaplane · Учебный практикум</span><h1>Запись участника</h1>
+<p>Используйте выдуманное имя и адрес на example.com, example.org или example.net.</p></header>
+<form>
+<label>Имя или псевдоним<input name="name" required maxlength="120" pattern=".*\S.*"></label>
+<label>Тестовый email<input name="email" type="email" required maxlength="120" placeholder="luna@example.com" pattern="[^@ ]+@[eE][xX][aA][mM][pP][lL][eE]\.(?:[cC][oO][mM]|[oO][rR][gG]|[nN][eE][tT])"></label>
+<label>Направление<select name="track" required><option value="">Выберите направление</option><option>Практика</option><option>Лекции</option><option>Обсуждение</option></select></label>
+<label>Опыт, полных лет<input name="experience" type="number" min="0" max="50" step="1" required></label>
+<button>Записаться</button><p id="status" role="status"></p>
+</form></main>
+<script>
+const form = document.querySelector('form');
+const status = document.querySelector('#status');
+const button = form.querySelector('button');
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  button.disabled = true;
+  status.textContent = 'Отправляем заявку…';
+  const fields = Object.fromEntries(new FormData(form));
+  fields.experience = Number(fields.experience);
+  try {
+    const response = await fetch('./submit.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(fields),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Не удалось сохранить заявку.');
+    form.reset();
+    status.textContent = 'Вы записаны. Номер заявки — ' + data.id + '.';
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script></html>
+
